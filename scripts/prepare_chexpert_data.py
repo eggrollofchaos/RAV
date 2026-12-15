@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 from typing import List
 
 import pandas as pd
 from sklearn.model_selection import train_test_split
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from rav_chest.patients import chexpert_patient_id
 
 LABEL_COLUMNS: List[str] = [
     "Atelectasis",
@@ -139,9 +143,7 @@ def main() -> None:
     valid_csv = root / "valid.csv"
     if not train_csv.exists() or not valid_csv.exists():
         raise FileNotFoundError(
-            "Could not find CheXpert CSVs. Expected:\n"
-            f"- {train_csv}\n"
-            f"- {valid_csv}"
+            f"Could not find CheXpert CSVs. Expected:\n- {train_csv}\n- {valid_csv}"
         )
 
     train_df = _clean_split(pd.read_csv(train_csv))
@@ -151,7 +153,18 @@ def main() -> None:
     if not (0.0 < test_fraction < 1.0):
         raise ValueError("--test-fraction-from-valid must be between 0 and 1.")
 
-    strat, strat_cols = _build_stratify_series(valid_df, int(args.stratify_max_labels))
+    patient_ids = valid_df["Path"].map(chexpert_patient_id)
+    if patient_ids.isna().any():
+        raise ValueError(
+            "Every validation image path must contain one CheXpert patient ID"
+        )
+    # Aggregate at patient grain before stratifying, so all images stay together.
+    patient_labels = (
+        valid_df[LABEL_COLUMNS].apply(_binarize_label).groupby(patient_ids).max()
+    )
+    strat, strat_cols = _build_stratify_series(
+        patient_labels, int(args.stratify_max_labels)
+    )
     if strat is not None:
         print(f"Using stratified split on labels: {strat_cols}")
     else:
@@ -160,8 +173,8 @@ def main() -> None:
         )
 
     try:
-        val_df, test_df = train_test_split(
-            valid_df,
+        val_ids, test_ids = train_test_split(
+            patient_labels.index,
             test_size=test_fraction,
             random_state=int(args.seed),
             shuffle=True,
@@ -169,15 +182,15 @@ def main() -> None:
         )
     except ValueError as exc:
         print(f"Stratified split failed ({exc}); retrying without stratification.")
-        val_df, test_df = train_test_split(
-            valid_df,
+        val_ids, test_ids = train_test_split(
+            patient_labels.index,
             test_size=test_fraction,
             random_state=int(args.seed),
             shuffle=True,
             stratify=None,
         )
-    val_df = val_df.reset_index(drop=True)
-    test_df = test_df.reset_index(drop=True)
+    val_df = valid_df[patient_ids.isin(val_ids)].reset_index(drop=True)
+    test_df = valid_df[patient_ids.isin(test_ids)].reset_index(drop=True)
 
     train_out = output_dir / "chexpert_train.csv"
     val_out = output_dir / "chexpert_val.csv"

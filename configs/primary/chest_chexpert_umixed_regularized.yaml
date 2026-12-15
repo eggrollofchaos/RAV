@@ -4,6 +4,7 @@ project:
   output_dir: outputs/chest_baseline_umixed_regularized
 
 data:
+  patient_id_format: chexpert
   image_root: data/raw/chexpert
   train_csv: data/processed/chexpert_train.csv
   val_csv: data/processed/chexpert_val.csv
