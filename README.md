@@ -308,7 +308,7 @@ If a training run is active, do these in parallel:
 - [x] Keep Streamlit environment consistency (`.venv` + `python -m streamlit`).
 - [x] Use ETA monitor from `outputs/.../metrics/history.jsonl`.
 - [x] Prepare test-time evaluation command for `checkpoints/best.pt`.
-- [x] Run data sanity checks (class balance, missing files, split leakage).
+- [x] Run data sanity checks (class balance, missing files, image-path overlap, and CheXpert patient overlap when paths are recognizable).
 - [x] Draft next experiment configs (`image_size`, `batch_size`, `lr`, `backbone`).
 - [x] Keep one-command reproducible wrappers (for example, `make train-poc`).
 

@@ -31,7 +31,7 @@ This is the canonical documentation map for RAV.
 - [../gcp/GETTING_STARTED.md](../gcp/GETTING_STARTED.md) — concise command-first GCP quickstart, including `gcp_*.sh` wrapper naming contract.
 - [../gcp/GCP_NOTES.md](../gcp/GCP_NOTES.md) — end-to-end GCP runbook, incidents, and recovery notes.
 - [../gcp/DATASET_TRANSFER.md](../gcp/DATASET_TRANSFER.md) — one-time large dataset transfer workflow.
-- [CHEST_RUNBOOK.md](CHEST_RUNBOOK.md) — end-to-end chest-track experiment/operator runbook.
+- [CHEST_RUNBOOK.md](CHEST_RUNBOOK.md) — chest-track operator runbook, including patient-overlap check coverage and split regeneration.
 - [retrospectives/](retrospectives/) — durable work closeouts and closeout-linked retrospectives, including the 2026-06-04 chest-first planning, CheXpert local data-prep, Streamlit/LLM MVP, Sean workstation, and GCP runner addendum closeouts.
 - [knowledge-base/](knowledge-base/) — curated project learnings and decisions extracted from retrospectives and incidents, including RAV data-management decisions, MVP app ops, and CheXpert cloud-training learnings.
 - [retrospectives/2026-06-30_rav-cleanup-reference-lanes-closeout.md](retrospectives/2026-06-30_rav-cleanup-reference-lanes-closeout.md) — closeout for the cleanup/import PR, reference-lane quarantine, KB dedup, and warm project lifecycle mark.

@@ -122,7 +122,7 @@ In the UI:
 1. Confirm Streamlit and Torch are from `.venv` (avoid mixed Conda/venv imports).
 2. Add an ETA monitor from `outputs/.../metrics/history.jsonl`.
 3. Prepare the exact test-time eval command against `checkpoints/best.pt`.
-4. Run data sanity checks: class balance, missing files, split leakage.
+4. Run data sanity checks: class balance, missing files, image-path overlap, and CheXpert patient overlap when paths are recognizable. Other path formats receive a warning because patient overlap is not checked. Regenerate existing CheXpert splits and downstream results after changing the split; old results are not repaired by this check.
 5. Queue next experiment configs (`image_size`, `batch_size`, `lr`, backbone).
 6. Add one-command wrappers (for example, `make train-poc`, `make eval-poc`).
 

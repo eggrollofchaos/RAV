@@ -77,7 +77,7 @@ domains:
         tests: []
       - name: "DataSanityChecker"
         type: "script"
-        description: "Validates train/val/test CSVs for class balance, missing files, split leakage, and label distribution anomalies"
+        description: "Validates train/val/test CSVs for class balance, missing files, image-path overlap, CheXpert patient overlap when recognizable, and label distribution anomalies"
         files: ["scripts/check_chest_data_sanity.py"]
         tests: []
     rules: []

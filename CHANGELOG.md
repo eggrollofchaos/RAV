@@ -48,6 +48,8 @@ All notable changes to this project are documented in this file.
 
 ## Unreleased
 
+- Split CheXpert validation data by patient and check recognizable patient IDs for cross-split overlap.
+
 ### Added
 - `docs/INITIATIVES.md` now inventories active, completed, and deferred RAV
   initiatives with progress estimates, remaining work, and imported-lane

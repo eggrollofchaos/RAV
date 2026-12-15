@@ -17,6 +17,7 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from rav_chest.utils import ensure_dir, load_yaml
+from rav_chest.patients import chexpert_patient_id
 
 
 def parse_args() -> argparse.Namespace:
@@ -221,6 +222,39 @@ def main() -> None:
                 f"{left}/{right}: {overlap_count} overlapping image paths between splits"
             )
 
+    patient_sets = {
+        name: {p for path in paths if (p := chexpert_patient_id(path)) is not None}
+        for name, paths in split_paths.items()
+    }
+    patient_overlap = []
+    if cfg["data"].get("patient_id_format") == "chexpert" or any(patient_sets.values()):
+        for name, paths in split_paths.items():
+            unrecognized = sum(chexpert_patient_id(path) is None for path in paths)
+            if unrecognized:
+                errors.append(
+                    f"{name}: {unrecognized} paths lack a unique CheXpert patient ID"
+                )
+        for left, right in combinations(patient_sets, 2):
+            overlap = patient_sets[left] & patient_sets[right]
+            patient_overlap.append(
+                {
+                    "left_split": left,
+                    "right_split": right,
+                    "overlap_count": len(overlap),
+                    "overlap_samples": sorted(overlap)[
+                        : max(1, int(args.sample_limit))
+                    ],
+                }
+            )
+            if overlap:
+                errors.append(
+                    f"{left}/{right}: {len(overlap)} overlapping patients between splits"
+                )
+    else:
+        warnings.append(
+            "Patient overlap not checked: paths do not contain CheXpert patient IDs"
+        )
+
     status = "pass"
     if errors:
         status = "fail"
@@ -236,6 +270,7 @@ def main() -> None:
         "labels": label_columns,
         "split_summaries": split_summaries,
         "cross_split_overlap": overlap_summary,
+        "cross_split_patient_overlap": patient_overlap,
         "errors": errors,
         "warnings": warnings,
     }
